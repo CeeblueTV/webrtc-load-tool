@@ -21,6 +21,7 @@ type flags struct {
 	durationVal         *time.Duration
 	relayModeVal        *string
 	liteModeVal         *bool
+	heavyModeVal        *bool
 	bufferDuration      *time.Duration
 	targetResolutionVal *string
 	targetCodecVal      *string
@@ -85,7 +86,8 @@ func initFlags() *flags {
 		runupVal:       flagset.DurationP("runup", "r", 0, "time frame to create maximum number of connections"),
 		durationVal:    flagset.DurationP("duration", "d", time.Minute, "time to run the test"),
 		relayModeVal:   flagset.StringP("relaymode", "m", "auto", "relay mode to use (auto, no, only)"),
-		liteModeVal:    flagset.BoolP("lite", "l", false, "lite mode, no Video or Audio handling"),
+		liteModeVal:    flagset.BoolP("lite", "l", true, "lite mode, no Video or Audio handling"),
+		heavyModeVal:   flagset.Bool("heavy", false, "heavy mode, enables Video and Audio handling"),
 		bufferDuration: flagset.DurationP(
 			"bufferduration", "b", time.Millisecond*500,
 			"Buffer duration for RTP jitter buffer for lost packets counter",
@@ -148,8 +150,8 @@ func (flagSet *flags) Parse(args []string) error { //nolint:cyclop
 		}
 	}
 
-	if flagSet.liteModeVal != nil {
-		flagSet.LiteMode = *flagSet.liteModeVal
+	if err := flagSet.parseMode(); err != nil {
+		return err
 	}
 
 	if err := flagSet.parseBufferDuration(); err != nil {
@@ -269,6 +271,29 @@ func (flagSet *flags) parseRelayMode() error {
 	default:
 		return fmt.Errorf("%w: invalid relay mode", errInvalidRelayMode)
 	}
+
+	return nil
+}
+
+func (flagSet *flags) parseMode() error {
+	if flagSet.liteModeVal == nil || flagSet.heavyModeVal == nil {
+		return fmt.Errorf("%w: missing lite or heavy mode value", errInvalidLiteMode)
+	}
+
+	lite := *flagSet.liteModeVal
+	heavy := *flagSet.heavyModeVal
+
+	liteFlag := flagSet.flagset.Lookup("lite")
+	heavyFlag := flagSet.flagset.Lookup("heavy")
+
+	liteChanged := liteFlag != nil && liteFlag.Changed
+	heavyChanged := heavyFlag != nil && heavyFlag.Changed
+
+	if lite && heavy && liteChanged && heavyChanged {
+		return fmt.Errorf("%w: lite and heavy flags cannot be used together", errInvalidLiteMode)
+	}
+
+	flagSet.LiteMode = lite && !heavy
 
 	return nil
 }

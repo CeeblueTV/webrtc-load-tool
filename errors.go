@@ -12,4 +12,5 @@ var (
 	errInvalidDuration    = errors.New("invalid test duration")
 	errInvalidRelayMode   = errors.New("invalid relay mode")
 	errInvalidResolution  = errors.New("invalid target resolution")
+	errInvalidLiteMode    = errors.New("invalid lite mode")
 )

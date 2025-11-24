@@ -162,7 +162,7 @@ func TestParseFlags_parseRelayMode(t *testing.T) {
 func TestParseFlags_parseLiteMode(t *testing.T) {
 	flags := initFlags()
 	assert.NoError(t, flags.Parse([]string{"webrtc-load-tool", testurl}))
-	assert.Equal(t, false, flags.LiteMode, "default lite mode should be disabled by default")
+	assert.Equal(t, true, flags.LiteMode, "default lite mode should be enabled by default")
 
 	flags = initFlags()
 	assert.NoError(t, flags.Parse([]string{"webrtc-load-tool", testurl, "-l"}))
@@ -171,6 +171,17 @@ func TestParseFlags_parseLiteMode(t *testing.T) {
 	flags = initFlags()
 	assert.NoError(t, flags.Parse([]string{"webrtc-load-tool", testurl, "--lite"}))
 	assert.Equal(t, true, flags.LiteMode)
+
+	flags = initFlags()
+	assert.NoError(t, flags.Parse([]string{"webrtc-load-tool", testurl, "--heavy"}))
+	assert.Equal(t, false, flags.LiteMode, "heavy mode should disable lite mode")
+
+	flags = initFlags()
+	assert.NoError(t, flags.Parse([]string{"webrtc-load-tool", testurl, "--lite=false", "--heavy"}))
+	assert.False(t, flags.LiteMode, "heavy mode should take precedence when lite is false")
+
+	flags = initFlags()
+	assert.ErrorIs(t, flags.Parse([]string{"webrtc-load-tool", testurl, "--lite", "--heavy"}), errInvalidLiteMode)
 }
 
 func TestFlagSet(t *testing.T) {

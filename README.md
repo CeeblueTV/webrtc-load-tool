@@ -18,7 +18,9 @@ webrtc-load-tool WHIP-URL [flags]
 - `-d, --duration duration`
   Time to run the test (default: `1m0s`)
 - `-l, --lite`
-  Lite mode, no RTP video/audio parsing
+  Lite mode, no RTP video/audio parsing (default)
+- `--heavy`
+  Heavy mode, enables RTP video/audio parsing and disables lite mode
 - `-m, --relaymode string`
   Relay mode to use (`auto`, `no`, `only`) (default: `"auto"`)
 - `-r, --runup duration`
